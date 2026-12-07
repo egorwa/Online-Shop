@@ -1,0 +1,161 @@
+﻿@using LiquorShop.Models
+@page "/"
+@rendermode InteractiveServer
+@inject LiquorShop.Data.ShopDbContext Db
+@inject LiquorShop.Services.CartService Cart
+@inject LiquorShop.Services.AgeService Age
+@inject NavigationManager Nav
+
+<PageTitle>LiquorShop - Home</PageTitle>
+
+@*toast notification*@
+@if (showToast)
+{
+    <div class="toast-box">✅ @toastMessage</div>
+}
+
+@* ============ AGE GATE ============ *@
+@* If not verified, show full-screen block and hide shop *@
+@if (!Age.IsVerified)
+{
+    <div class="age-gate">
+        <h1 class="age-emoji">🍷</h1>
+        <h2>Are you 18 or older?</h2>
+        <p>You must be 18+ to enter this liquor store.</p>
+        <p class="age-warning">Please drink responsibly. No alcohol may be sold to persons under 18.</p>
+
+        @* Clicking this sets IsVerified = true *@
+        <button class="btn btn-success btn-lg" @onclick="ConfirmAge">Yes, I am 18+</button>
+        <a class="btn btn-outline-light btn-lg ms-2" href="https://www.google.com">No, Leave</a>
+    </div>
+}
+else
+{
+    @* ============ SHOP HEADER ============ *@
+    <div class="shop-header">
+        <div>
+            <h1>🍷 Your Happy Hour</h1>
+            <p>Fast delivery in Cape Town • 18+ Only</p>
+        </div>
+        @* Cart button shows live count *@
+        <button class="btn btn-primary btn-lg" @onclick="GoToCart">
+            🛒 Cart (@Cart.Count) - R @Cart.Total
+        </button>
+    </div>
+
+    @* ============ SEARCH + FILTER ============ *@
+    <div class="row my-3">
+        <div class="col-md-6">
+            @* @bind = two-way binding, typing updates SearchText *@
+            <input class="form-control" placeholder="🔍 Search e.g. wine, gin, castle..."
+                   @bind="SearchText" @bind:event="oninput" />
+        </div>
+        <div class="col-md-6">
+            @* Category dropdown *@
+            <select class="form-select" @bind="SelectedCategory">
+                <option value="">All Categories</option>
+                <option value="Wine">Wine</option>
+                <option value="Beer">Beer</option>
+                <option value="Cider">Cider</option>
+                <option value="Spirits">Spirits</option>
+            </select>
+        </div>
+    </div>
+
+    @* ============ PRODUCT GRID ============ *@
+    @if (FilteredProducts == null)
+    {
+        <p>Loading products...</p>
+    }
+    else if (!FilteredProducts.Any())
+    {
+        <p>No products found. Try another search.</p>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var p in FilteredProducts)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm product-card">
+                    <div class="card-body text-center d-flex flex-column">
+                            <img src="@p.ImageUrl" alt="@p.Name" class="product-image" />
+                            <h5 class="card-title">@p.Name</h5>
+                            <span class="badge bg-secondary">@p.Category</span>
+                            <span class="badge bg-dark">@p.AlcoholPercent% • @p.VolumeMl ml</span>
+                            <p class="text-muted mt-2">@p.Description</p>
+                            <h4 class="text-success">R @p.Price</h4>
+                            <p>Stock: @p.Stock</p>
+
+                            @* Add to cart button *@
+                            <button class="btn btn-success w-100"
+                                    disabled="@(p.Stock <= 0)"
+                                    @onclick="() =>AddToCart(p)">
+                                @(p.Stock <= 0 ? "Out of Stock" : "Add to Cart 🛒")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    // List from DB
+    private List<Product>? AllProducts;
+
+    // Search box text
+    private string SearchText = "";
+
+    // Selected category from dropdown
+    private string SelectedCategory = "";
+
+    // Filtered list: applies search + category
+    private List<Product> FilteredProducts =>
+        (AllProducts ?? new())
+        .Where(p =>
+            // If no category selected, show all. Else match category
+            (string.IsNullOrEmpty(SelectedCategory) || p.Category == SelectedCategory)
+            &&
+            // If no search, show all. Else name contains search (case-insensitive)
+            (string.IsNullOrWhiteSpace(SearchText) || p.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
+        ).ToList();
+
+    // Runs when page first loads
+    protected override void OnInitialized()
+    {
+        // Load all products from DB
+        AllProducts = Db.Products.ToList();
+
+        // Listen for cart changes so badge updates
+        Cart.OnChange += StateHasChanged;
+    }
+
+    // Age gate button
+    private void ConfirmAge()
+    {
+        Age.Verify();
+    }
+
+    // Go to cart page (we build next)
+    private void GoToCart()
+    {
+        Nav.NavigateTo("/cart");
+    }
+
+        // Toast notification
+    private bool showToast = false;
+    private string toastMessage = "";
+
+    private async Task AddToCart(Product p)
+    {
+        Cart.Add(p);
+        toastMessage = $"{p.Name} added to cart!";
+        showToast = true;
+        StateHasChanged();
+        await Task.Delay(2000);
+        showToast = false;
+        StateHasChanged();
+    }
+}

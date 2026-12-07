@@ -1,0 +1,53 @@
+@page "/about"
+
+<style>
+    .about-wrap { max-width: 900px; margin: 0 auto; padding: 20px; }
+    .about-hero { background: #111; color: white; padding: 30px; border-radius: 16px; text-align: center; }
+    .about-hero h1 { color: #f5c518; margin: 0; font-size: 32px; }
+    .about-hero p { color: #ddd; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+    .card { background: rgb(201, 18, 204)55, 255, 255); border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 4px solid #f5c518; }
+    .card h3 { margin-top: 0; color: #111; }
+    .card p, .card li { color: hwb(0 88% 8%); font-size: 15px; }
+    .card ul { padding-left: 18px; }
+    .warn { background: #fff3cd; border-left: 4px solid #ff9800; padding: 16px; border-radius: 12px; margin-top: 20px; }
+</style>
+
+<div class="about-wrap">
+    <div class="about-hero">
+        <h1>About Liquor Shop</h1>
+        <p>Your online liquor store in Cape Town. Order in minutes, we deliver to your door.</p>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h3>🍷 What We Stock</h3>
+            <ul>
+                <li>Wine - Red, White, Rosé</li>
+                <li>Beer & Ciders</li>
+                <li>Whiskey, Vodka, Gin, Brandy</li>
+                <li>Champagne & Sparkling</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>🚚 Delivery</h3>
+            <p>Same-day delivery in Cape Town for orders before 5pm.</p>
+            <p><b>Cash on Delivery & Card accepted.</b></p>
+        </div>
+
+        <div class="card">
+            <h3>⭐ Why Us?</h3>
+            <ul>
+                <li>Fast delivery</li>
+                <li>Real stock, real prices</li>
+                <li>Friendly WhatsApp service</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="warn">
+        <b>🔞 18+ Only</b>
+        <p style="margin:5px 0 0;">You must be 18+ to order. We check ID on delivery. No ID = No delivery. Please drink responsibly.</p>
+    </div>
+</div>

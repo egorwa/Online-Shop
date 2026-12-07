@@ -1,0 +1,153 @@
+@using LiquorShop.Models
+@page "/checkout"
+@rendermode InteractiveServer
+@inject LiquorShop.Services.CartService CartService
+@inject NavigationManager Nav
+
+
+
+<h1>Secure Checkout</h1>
+
+<p> 18+ Only</p>
+
+@* CASE 1: ORDER PLACED - Show success message *@
+@if (orderPlaced)
+{
+    <div class="alert alert-success">
+        <h3>✅ Order Placed Securely!</h3>
+        <p>Thank you @customerName!</p>
+        <p>Order #@orderNumber - Total: <b>R @orderTotal</b></p>
+        <p>Payment: @paymentMethod | Deliver to: @address</p>
+        <a class="btn btn-primary" href="/">Back to Shop</a>
+    </div>
+}
+@* CASE 2: CART EMPTY - Tell user to shop *@
+else if (!CartService.Items.Any())
+{
+    <p>Cart empty. <a href="/">Go shopping</a></p>
+}
+@* CASE 3: CART HAS ITEMS - Show secure checkout form *@
+else
+{
+    @* Show total before they pay *@
+    <h3>Total to pay: R @CartService.Total</h3>
+
+    @* SECURITY: Show red error if validation fails *@
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+
+    @* Full Name input - @bind links textbox to customerName variable *@
+    <div class="mb-3">
+        <label>Full Name *</label>
+        <input class="form-control" @bind="customerName" placeholder="Full Name" />
+    </div>
+
+    @* Email input - we will validate it has @ and . *@
+    <div class="mb-3">
+        <label>Email *</label>
+        <input class="form-control" @bind="email" placeholder="you@email.com" />
+    </div>
+
+    @* Address input - where to deliver *@
+    <div class="mb-3">
+        <label>Delivery Address *</label>
+        <input class="form-control" @bind="address" placeholder="123 Main Rd, Cape Town" />
+    </div>
+
+    @* Payment dropdown - NO real card numbers stored *@
+    <div class="mb-3">
+        <label>Payment Method *</label>
+        <select class="form-select" @bind="paymentMethod">
+            <option>Cash on Delivery</option>
+            <option>Card on Delivery (PayFast Secure)</option>
+            <option>EFT - Secure Bank Transfer</option>
+        </select>
+    </div>
+
+    @* SECURITY CHECK 1: Age verification - Must be 18+ *@
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" @bind="isOver18" />
+        <label class="form-check-label">I confirm I am 18 years or older (Required for alcohol)</label>
+    </div>
+
+    @* SECURITY CHECK 2: Terms agreement - User must agree before ordering *@
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" @bind="agreedTerms" />
+        <label class="form-check-label">I agree to Terms & Secure Checkout Policy</label>
+    </div>
+
+    @* Place order button - calls PlaceOrder() in @code *@
+    <button class="btn btn-success" @onclick="PlaceOrder">🔒 Place Secure Order - R @CartService.Total</button>
+
+}
+
+@code {
+    // Variables to hold form inputs
+    private string customerName = "";
+    private string email = "";
+    private string address = "";
+    private string paymentMethod = "Cash on Delivery"; // Default payment
+
+    // Security checkboxes - must be checked to place order
+    private bool isOver18 = false;
+    private bool agreedTerms = false;
+
+    // Order state
+    private bool orderPlaced = false; // false = show form, true = show success
+    private decimal orderTotal; // Save total before we clear cart
+    private string orderNumber = ""; // e.g. LS1234
+    private string errorMessage = ""; // Red error shown if validation fails
+
+    // Runs when page loads - listen for cart changes
+    protected override void OnInitialized()
+    {
+        CartService.OnChange += StateHasChanged;
+    }
+
+    // Called when Place Secure Order button clicked
+    private void PlaceOrder()
+    {
+        // VALIDATION 1: All required fields must be filled
+        if (string.IsNullOrWhiteSpace(customerName) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(address))
+        {
+            errorMessage = "Please fill in all required fields (Name, Email, Address).";
+            return; // Stop here, don't place order
+        }
+
+        // VALIDATION 2: Email must look valid - must contain @ and .
+        if (!email.Contains("@") || !email.Contains("."))
+        {
+            errorMessage = "Please enter a valid email address.";
+            return;
+        }
+
+        // VALIDATION 3: Age check - must be 18+ for alcohol
+        if (!isOver18)
+        {
+            errorMessage = "You must be 18+ to buy alcohol.";
+            return;
+        }
+
+        // VALIDATION 4: Must agree to Terms
+        if (!agreedTerms)
+        {
+            errorMessage = "Please agree to Terms to continue.";
+            return;
+        }
+
+        // If all checks pass:
+        // 1. Save total before clearing cart
+        orderTotal = CartService.Total;
+
+        // 2. Generate order number, e.g. LS4821
+        orderNumber = "LS" + Random.Shared.Next(1000, 9999);
+
+        // 3. Show success message
+        orderPlaced = true;
+
+        // 4. Empty the cart
+        CartService.Clear();
+    }
+}

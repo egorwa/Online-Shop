@@ -1,0 +1,96 @@
+@using LiquorShop.Models
+@page "/cart"
+@rendermode InteractiveServer
+@inject LiquorShop.Services.CartService CartService
+@inject NavigationManager Nav
+
+<PageTitle>Shopping Cart</PageTitle>
+
+@* IF CART IS EMPTY: Show this message *@
+@if (!CartService.Items.Any())
+{
+    <p>Your cart is empty.</p>
+    <a class="btn btn-primary" href="/">Back to Shop</a>
+}
+@* ELSE CART HAS ITEMS: Show table *@
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Photo</th>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @* Loop through every item in the cart, one row per item *@
+            @foreach (var item in CartService.Items)
+            {
+                <tr>
+                    @* Show photo - NO emoji on top anymore *@
+                    <td>
+                        <img src="@item.Product.ImageUrl" alt="@item.Product.Name"
+                             style="width:60px; height:60px; object-fit:contain; border-radius:8px;" />
+                    </td>
+
+                    @* Show name only *@
+                    <td>@item.Product.Name</td>
+
+                    @* Show single price *@
+                    <td>R @item.Product.Price</td>
+
+                    <td>
+                        @* MINUS button: quantity - 1. If it becomes 0, service auto-removes it *@
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => CartService.SetQuantity(item.Product.Id, item.Quantity - 1)">-</button>
+
+                        @* Current quantity in the middle *@
+                        <span class="mx-2">@item.Quantity</span>
+
+                        @* PLUS button: quantity + 1 *@
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => CartService.SetQuantity(item.Product.Id, item.Quantity + 1)">+</button>
+                    </td>
+
+                    @* LineTotal = Price x Quantity (calculated in CartService) *@
+                    <td>R @item.LineTotal</td>
+
+                    @* Remove button: deletes this product completely from cart *@
+                    <td><button class="btn btn-sm btn-danger" @onclick="() => CartService.Remove(item.Product.Id)">Remove</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @* Total of all items *@
+    <h3>Total: R @CartService.Total</h3>
+
+    @* Clear all items *@
+    <button class="btn btn-danger" @onclick="CartService.Clear">Clear Cart</button>
+
+    @* Go back to shopping *@
+    <a class="btn btn-secondary ms-2" href="/">Continue Shopping</a>
+
+    @* Go to checkout page *@
+    <button class="btn btn-success ms-2" @onclick="GoToCheckout">Checkout</button>
+}
+
+@code {
+    // Runs when page first loads
+    // Subscribe to OnChange so when cart changes, page re-renders
+    protected override void OnInitialized()
+    {
+        CartService.OnChange += StateHasChanged;
+    }
+
+    // Called when Checkout button clicked
+    // Navigates to /checkout page
+    private void GoToCheckout()
+    {
+        Nav.NavigateTo("/checkout");
+    }
+
+
+}

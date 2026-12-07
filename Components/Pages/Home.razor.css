@@ -1,0 +1,114 @@
+/* === AGE GATE === */
+.age-gate {
+    text-align: center;
+    padding: 60px 20px;
+    background: #1a1a1a;
+    color: white;
+    border-radius: 16px;
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.5rem;
+}
+
+.age-emoji {
+    font-size: 60px;
+}
+
+.age-warning {
+    color: #ff6b6b;
+    font-family: 'Great Vibes', cursive;
+}
+
+/* ===== SHOP HEADER ===== */
+.shop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(90deg, #1a1a2e, #4a0e0e);
+    color: white;
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    font-family: 'Great Vibes', cursive;
+}
+
+/* ===== PRODUCT CARD ===== */
+.product-card {
+    border-radius: 16px;
+    overflow: hidden;
+    border: none;
+    font-size: small;
+    font-family: 'Great Vibes', cursive;
+    
+}
+
+p{
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 1 rem;
+}
+
+.product-image {
+    height: 230px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.product-emoji {
+    height: 230px;
+    font-size: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+}
+
+
+
+
+/* ===== FIX BUTTON CUT-OFF ===== */
+.product-card .card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card .card-body .btn {
+    margin-top: auto; /* Push button to bottom */
+    padding: 10px;
+    font-weight: bold;
+}
+
+/* Price bigger */
+.product-card h4 {
+    font-weight: 800;
+    margin: 10px 0;
+}
+
+/* Badges spacing */
+.product-card .badge {
+    margin: 2px;
+}
+
+
+.shop-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.5rem;
+}
+
+.input{
+    font-family: 'Great Vibes', cursive;
+    font-size: 1rem;
+}
+
+.product-card img {
+    height: 200px;
+    object-fit: contain;
+}
+
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #198754;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+}
