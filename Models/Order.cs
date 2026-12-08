@@ -1,5 +1,6 @@
 namespace LiquorShop.Models;
 
+// Represents an order placed by a customer in the online shop.
 public class Order
 {
     public int Id { get; set; }

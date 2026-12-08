@@ -10,6 +10,7 @@ public class AgeService
     // Called when user clicks "I am 18+"
     public void Verify()
     {
+        // Set the flag to true, indicating the user has confirmed they are 18+
         IsVerified = true;
     }
 }

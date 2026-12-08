@@ -6,6 +6,7 @@ namespace LiquorShop.Services;
 // We store the Product + how many the user wants
 public class CartItem
 {
+    // The product that the user has added to the cart
     public Product Product { get; set; } = new();
     public int Quantity { get; set; } = 1;
 

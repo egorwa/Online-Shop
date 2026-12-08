@@ -1,5 +1,6 @@
 namespace LiquorShop.Models;
 
+// Represents a product available for sale in the online shop.
 public class Product
 {
     public int Id { get; set; }
